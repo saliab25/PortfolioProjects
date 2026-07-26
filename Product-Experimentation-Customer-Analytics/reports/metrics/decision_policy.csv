@@ -1,0 +1,5 @@
+policy_scope,level,recommended_treatment,incremental_spend_vs_control,ci_lower,ci_upper,evidence_status
+all_eligible_customers,All eligible customers,Mens E-Mail,0.7698271558945367,0.4851397325684068,1.0545145792206654,Primary randomized ITT evidence
+customer_affinity,Both categories,Mens E-Mail,1.824986420861755,0.48971090988627686,3.1602619318372343,Exploratory; validate in a new experiment
+customer_affinity,Mens only,Mens E-Mail,0.6827353122998128,0.2471412625920703,1.1183293620075554,Exploratory; validate in a new experiment
+customer_affinity,Womens only,Womens E-Mail,0.6316479517709466,0.295108691080352,0.9681872124615412,Exploratory; validate in a new experiment

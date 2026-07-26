@@ -1,0 +1,5 @@
+comparison,metric,baseline,mde_absolute,alpha_for_planning,target_power
+Mens E-Mail vs No E-Mail,spend,0.6527893551112363,0.34614001720417586,0.025,0.8
+Mens E-Mail vs No E-Mail,conversion,0.005726086548390125,0.002473961387836759,0.025,0.8
+Womens E-Mail vs No E-Mail,spend,0.6527893551112363,0.3458161813373034,0.025,0.8
+Womens E-Mail vs No E-Mail,conversion,0.005726086548390125,0.002471441413630573,0.025,0.8

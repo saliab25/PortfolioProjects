@@ -1,0 +1,35 @@
+name: Experiment analytics CI
+
+on:
+  push:
+    paths:
+      - "Product-Experimentation-Customer-Analytics/**"
+      - ".github/workflows/experiment-analytics-ci.yml"
+  pull_request:
+    paths:
+      - "Product-Experimentation-Customer-Analytics/**"
+      - ".github/workflows/experiment-analytics-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Product-Experimentation-Customer-Analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Product-Experimentation-Customer-Analytics/requirements.lock
+      - name: Install locked environment
+        run: python -m pip install -r requirements.lock
+      - name: Install project
+        run: python -m pip install -e .
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        env:
+          MPLBACKEND: Agg
+        run: pytest
