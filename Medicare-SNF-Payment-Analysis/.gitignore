@@ -1,5 +1,11 @@
-data/
-output/
-.ipynb_checkpoints/
+.venv/
 __pycache__/
-.DS_Store
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+data/raw/*
+!data/raw/.gitkeep
+output/
+*.duckdb

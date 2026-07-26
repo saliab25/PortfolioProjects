@@ -1,0 +1,10 @@
+{
+  "dataset_name": "Kevin Hillstrom MineThatData E-Mail Analytics",
+  "kaggle_handle": "bofulee/kevin-hillstrom-minethatdata-e-mailanalytics",
+  "kaggle_dataset_version": 1,
+  "local_filename": "hillstrom.csv",
+  "rows": 64000,
+  "columns": 12,
+  "sha256": "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece",
+  "raw_data_committed": false
+}

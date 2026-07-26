@@ -1,0 +1,11 @@
+{
+  "row_count": 64000,
+  "column_count": 12,
+  "missing_cells": 0,
+  "exact_duplicate_profiles": 6562,
+  "arm_counts": {
+    "No E-Mail": 21306,
+    "Mens E-Mail": 21307,
+    "Womens E-Mail": 21387
+  }
+}

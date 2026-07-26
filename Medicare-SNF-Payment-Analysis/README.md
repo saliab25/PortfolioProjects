@@ -1,82 +1,181 @@
 # Medicare Skilled Nursing Facility Payment Analysis
 
-An analysis of Medicare Skilled Nursing Facility (SNF) standardized payments using CMS public-use data from 2019–2023. The project combines SQL in DuckDB with Python for quality assurance, statistical summaries, longitudinal analysis, and visualization.
+I use CMS public-use data from 2019–2023 to study how Medicare Skilled Nursing
+Facility (SNF) standardized payments vary across providers and states. I also
+measure how average payments changed for facilities observed in all five years.
 
-## Business question
+The analysis is descriptive. I do not interpret geographic or dual-eligibility
+differences as causal effects.
 
-How do total Medicare standardized payments vary across providers and states, and how did average provider payments change from 2019 through 2023 among facilities observed in every year?
+## Results at a glance
 
-## Highlights
-
-- Analyzed 14,161 provider-level records for 2023.
-- Compared the five highest- and lowest-average states and territories.
-- Examined payments for providers above and below a 50% dual-eligible beneficiary threshold.
-- Quantified suppressed dual-eligibility values before excluding them from the comparison.
-- Built a balanced panel of 13,497 providers observed in all five years.
-- Performed row-count, null, duplicate, suppression, and panel-balance checks.
-
-## Key findings
-
-- The 2023 mean total standardized payment was approximately **$1.85 million** per provider, while the median was approximately **$1.26 million**, indicating a right-skewed distribution.
-- New York had the highest state-level provider mean in 2023; Puerto Rico had the lowest mean among the reported jurisdictions.
-- Among providers with a reportable dual-eligible percentage, the group at or above 50% had a lower mean total standardized payment than the group below 50%.
-- In the balanced panel, the mean rose from approximately **$1.85 million in 2019** to **$1.88 million in 2023**, with noticeable year-to-year variation.
-
-These are descriptive results. They do not establish that dual-eligible status, geography, or the COVID-19 pandemic caused the observed differences.
-
-## Visualizations
+- The 2023 file contains 14,161 provider-level records.
+- The mean standardized payment was about $1.85 million, compared with a median
+  of about $1.26 million. The gap shows that the distribution is right-skewed.
+- New York had the highest jurisdiction-level provider mean in 2023, while
+  Puerto Rico had the lowest among the reported jurisdictions.
+- About 26% of provider records had a CMS-suppressed dual-eligible percentage.
+  I exclude those records from the dual-eligible subgroup comparison rather
+  than inventing values through imputation.
+- The balanced panel contains 13,497 providers present in every year from 2019
+  through 2023. Its mean payment increased from approximately $1.85 million to
+  $1.88 million over the period, with substantial year-to-year variation.
 
 ![Top and bottom states by mean SNF standardized payment](state_comparison.png)
 
 ![Mean standardized payment for the balanced provider panel](trend_chart.png)
 
-## Tools and methods
+## Why I restructured the project
 
-- **DuckDB SQL:** CSV ingestion, filtering, aggregation, ordered-set percentiles, panel construction, and validation queries
-- **Python:** pandas, Matplotlib, and seaborn
-- **Data quality:** row counts, null checks, duplicate checks, suppressed-value handling, and balanced-panel verification
-- **Analytical design:** unweighted provider means and a five-year balanced panel
+The original notebook documented the analysis and its results, but a notebook
+alone makes it easy to execute cells out of order and difficult to test each
+assumption automatically. I therefore keep the notebook as a readable results
+walkthrough and place the reusable work in a Python package and command-line
+pipeline.
 
-## Repository contents
+This separation gives each artifact one job:
 
-- `mcpac-snf_analysis.ipynb` — complete documented analysis
-- `state_comparison.png` — 2023 high/low jurisdiction comparison
-- `trend_chart.png` — 2019–2023 balanced-panel trend
-- `summary_results.csv` — principal 2023 results
-- `trend_data.csv` — annual balanced-panel values
-- `requirements.txt` — Python dependencies
+```text
+CMS CSV files
+    -> raw DuckDB tables
+    -> data-contract checks
+    -> typed staging tables
+    -> provider and balanced-panel marts
+    -> CSV results and charts
+```
 
-## Reproduce the analysis
+The pipeline stops before producing results if a required column is missing, a
+provider identifier is duplicated within a year, a payment is invalid, or a
+dual-eligible percentage falls outside its permitted range.
 
-1. Create a Python environment and install the dependencies:
+## Repository structure
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+```text
+Medicare-SNF-Payment-Analysis/
+├── data/
+│   ├── README.md                 # Source schema and validation rules
+│   └── raw/                      # Local CMS files; excluded from Git
+├── scripts/
+│   └── run_pipeline.py           # Reproducible command-line entry point
+├── src/snf_analysis/
+│   ├── contract.py               # Executable data contract
+│   └── pipeline.py               # DuckDB layers, analysis, and charts
+├── tests/                        # Unit and miniature end-to-end tests
+├── mcpac-snf_analysis.ipynb      # Narrative results walkthrough
+├── pyproject.toml                # Package and tool configuration
+└── requirements.lock             # Exact dependency versions
+```
 
-2. Download the 2019–2023 **Medicare Post-Acute Care Utilization – Skilled Nursing Facility** files from the [CMS Medicare Post-Acute Care & Hospice data collection](https://data.cms.gov/provider-summary-by-type-of-service/medicare-post-acute-care-hospice).
+## Data contract
 
-3. Create a `data` directory beside the notebook and name the files:
+The pipeline requires these source columns:
 
-   ```text
-   data/mcpac-snf_2019.csv
-   data/mcpac-snf_2020.csv
-   data/mcpac-snf_2021.csv
-   data/mcpac-snf_2022.csv
-   data/mcpac-snf_2023.csv
-   ```
+| Source column | Meaning | Validation used in this project |
+|---|---|---|
+| `PRVDR_ID` | CMS provider identifier | Present, nonblank, and unique among provider rows within a year |
+| `STATE` | Provider jurisdiction | Present and nonblank |
+| `SMRY_CTGRY` | Record aggregation level | At least one `PROVIDER` row must exist |
+| `TOT_MDCR_STDZD_PYMT_AMT` | Total standardized Medicare payment | Numeric and nonnegative for provider rows |
+| `BENE_DUAL_PCT` | Percentage of dual-eligible beneficiaries | 0–100, blank, or CMS suppression marker `*` |
 
-4. Run the notebook from top to bottom. It creates an `output` directory automatically.
+CMS suppression is not treated as a software error. I preserve a suppression
+indicator and convert the unavailable numeric percentage to null so it cannot
+silently enter a numeric comparison.
 
-The source CSVs are not included because they are publicly available from CMS and can change as CMS republishes or redesigns its data products.
+## Reproduce the pipeline
+
+Use Python 3.11 or 3.12. From this project directory:
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment and install the locked dependencies:
+
+```bash
+python -m pip install -r requirements.lock
+python -m pip install -e .
+```
+
+Download the 2019–2023 Medicare Post-Acute Care Utilization – Skilled Nursing
+Facility files from CMS and place them under `data/raw/` using these names:
+
+```text
+mcpac-snf_2019.csv
+mcpac-snf_2020.csv
+mcpac-snf_2021.csv
+mcpac-snf_2022.csv
+mcpac-snf_2023.csv
+```
+
+Run the complete pipeline:
+
+```bash
+python scripts/run_pipeline.py --data-dir data/raw --output-dir output
+```
+
+To retain the intermediate DuckDB database for SQL inspection:
+
+```bash
+python scripts/run_pipeline.py \
+  --data-dir data/raw \
+  --output-dir output \
+  --database-path output/snf_analysis.duckdb
+```
+
+## Run the reliability checks
+
+The tests use small synthetic files, so they do not require the full CMS
+download:
+
+```bash
+pytest
+ruff check .
+```
+
+The tests cover missing columns, duplicate providers, suppression handling,
+balanced-panel construction, output generation, and repository structure.
+GitHub Actions runs the same checks whenever this project changes.
+
+## Analytical choices
+
+### Provider-level records
+
+The source includes national, state, and provider summaries. I filter to
+`SMRY_CTGRY = 'PROVIDER'` before calculating provider statistics. Mixing levels
+would double-count information and make the mean uninterpretable.
+
+### Unweighted means
+
+Each provider receives the same weight. This answers a provider-level question,
+not “What did the average beneficiary experience?” A beneficiary-level answer
+would require weighting by an appropriate utilization count.
+
+### Balanced panel
+
+For the trend analysis, I retain only providers observed in all five years.
+This prevents facilities entering and leaving the dataset from mechanically
+changing the annual mean. The tradeoff is survivorship selection: the panel
+does not represent facilities that opened, closed, or stopped reporting.
+
+### Dual-eligible comparison
+
+I compare reportable percentages above and below 50%. This threshold is a
+descriptive segmentation rule, not a clinical or causal cutoff. Because CMS
+suppression is not random, excluding suppressed records can bias the comparison.
 
 ## Limitations
 
-- Provider means are unweighted and therefore do not represent an average beneficiary's experience.
-- Approximately 26% of 2023 provider records had a suppressed dual-eligible percentage and were excluded from that subgroup comparison.
-- The balanced panel omits providers that entered or exited during the period.
-- The analysis is descriptive and does not control for case mix, facility size, policy changes, or pandemic-related effects.
+- The public-use data and published results can change if CMS republishes files.
+- The analysis does not control for case mix, facility size, policy changes, or
+  pandemic-related effects.
+- Standardized payments are not a direct measure of quality, profit, or value.
+- State comparisons may reflect different provider composition.
+- The balanced panel excludes provider entry and exit.
+- The project does not identify causal effects.
 
 ## Data source
 
-Centers for Medicare & Medicaid Services, [Medicare Post-Acute Care & Hospice public-use data](https://data.cms.gov/provider-summary-by-type-of-service/medicare-post-acute-care-hospice), accessed February 2026.
+Centers for Medicare & Medicaid Services, Medicare Post-Acute Care & Hospice
+public-use data, accessed February 2026. Raw source files are intentionally not
+committed to this repository.
