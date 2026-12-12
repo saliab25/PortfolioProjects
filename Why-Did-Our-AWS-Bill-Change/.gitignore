@@ -1,0 +1,5 @@
+*.duckdb*
+*.csv.gz
+/.venv/
+/focus_data_table.csv
+__pycache__/
