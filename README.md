@@ -1,10 +1,18 @@
 # Portfolio Projects
 
 This repository contains my data analytics, experimentation, machine-learning,
-SQL, and business-intelligence projects. The three projects below are my most
+SQL, and business-intelligence projects. The four projects below are my most
 complete examples of reproducible analytical work.
 
 ## Flagship projects
+
+### Why Did Our AWS Bill Change?
+
+[AWS cost analysis](./Why-Did-Our-AWS-Bill-Change) · [Decision memo](./Why-Did-Our-AWS-Bill-Change/decision_memo.md)
+
+I used SQL and Python to explain how a $12,203 increase in EC2 usage charges
+could coincide with a lower bill. I reconciled costs by business unit and
+backtested a day-21 forecast using anonymized FOCUS sample data.
 
 ### Fraud and Risk Decision System
 

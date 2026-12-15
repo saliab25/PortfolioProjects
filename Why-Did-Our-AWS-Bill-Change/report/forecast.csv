@@ -1,0 +1,2 @@
+days_seen,days_in_month,day_21_net,average_net_per_day,forecast_usd,actual_usd,implied_last_9_usd,actual_last_9_usd,signed_error_usd,absolute_error_usd
+21,30,19414.352623233300,924.4929820587286,27734.79,31144.93,8320.44,11730.57,-3410.14,3410.14

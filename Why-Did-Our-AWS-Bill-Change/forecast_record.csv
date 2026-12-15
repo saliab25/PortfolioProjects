@@ -1,0 +1,2 @@
+method,billing_period_start,billing_period_end_exclusive,observed_through,currency,observed_days,month_days,observed_billed_cost,forecast_usd
+daily_net_run_rate_v1,2024-09-01,2024-10-01,2024-09-21,USD,21,30,19414.352623233300,27734.79
